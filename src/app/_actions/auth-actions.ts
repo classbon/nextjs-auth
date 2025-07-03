@@ -3,6 +3,7 @@ import { cookies, headers } from "next/headers";
 import { SignInModel } from "../(auth)/_types/auth.types";
 import { JWT, UserResponse, UserSession } from "../_types/auth.types";
 import { jwtDecode } from "jwt-decode";
+import { decryptSession, encryptSession } from "../utils/session";
 
 export async function signInAction(model: SignInModel) {
     const headersList = headers();
@@ -18,9 +19,10 @@ export async function signInAction(model: SignInModel) {
         if (response.ok) {
             const user = await response.json();
             await SetAuthCookieAction(user);
-            return { isSuccess: true, response: await response.json() }
+            return { isSuccess: true, response: user }
         }
-    } catch {
+    } catch(err) {
+        console.log(err);
         return { isSuccess: false }
     }
 }
@@ -39,7 +41,10 @@ export async function SetAuthCookieAction(user: UserResponse) {
     };
 
     const cookieStore = await cookies();
-    cookieStore.set('clb-session', JSON.stringify(session), {
+    const encryptedSession = await encryptSession(session);
+    const decryptedSession = await decryptSession(encryptedSession);
+    console.log(decryptedSession);
+    cookieStore.set('clb-session', encryptedSession, {
         httpOnly: true,
         secure: true,
         sameSite: 'strict',
