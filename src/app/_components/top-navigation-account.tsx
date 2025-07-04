@@ -1,21 +1,12 @@
 'use client';
 
-import { useEffect } from "react";
+import { useSessionStore } from "../_stores/auth.store";
 
 export const TopNavigationAccount = () => {
-    useEffect(() => {
-        const fetchSession = async () => {
-            const response = await fetch('/api/auth/session');
-
-            if (response.ok) {
-                const data = await response.json();
-
-                console.log(data);
-            }
-        }
-
-        fetchSession();
-    });
+    const status = useSessionStore(state => state.status);
     return <>
+        {
+            status
+        }
     </>
 }
