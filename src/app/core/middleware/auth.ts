@@ -36,6 +36,7 @@ export async function authMiddleware(request: NextRequest) {
 
         console.log(accessExpired, refreshExpired);
 
+
         if (!accessExpired && !refreshExpired && isAuthRoute) {
             const dashboardRoute = request.nextUrl.clone();
             dashboardRoute.pathname = '/dashboard/courses';
