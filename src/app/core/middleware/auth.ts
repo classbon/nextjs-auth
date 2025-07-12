@@ -1,4 +1,5 @@
-import { UserSession } from "@/app/_types/auth.types";
+import { SetAuthCookieAction } from "@/app/_actions/auth-actions";
+import { UserResponse, UserSession } from "@/app/_types/auth.types";
 import { decryptSession } from "@/app/utils/session";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
@@ -53,13 +54,27 @@ export async function authMiddleware(request: NextRequest) {
 
 
         if (accessExpired && !refreshExpired) {
+          
             try {
+                const response = await fetch('https://general-api.classbon.com/api/identity/refresh-token',
+                    {
+                        method: 'POST',
+                        body: JSON.stringify({ sessionId: parsed.sessionId }),
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    }
+                );
 
-
+                if (response.ok) {
+                    const user = await response.json() as unknown as UserResponse;
+                    await SetAuthCookieAction(user);
+                }
             }
 
-            catch(err: unknown) {
-                
+            catch {
+                signinRoute.pathname = '/signin';
+                return NextResponse.redirect(`${signinRoute}`);
             }
         }
 
@@ -70,6 +85,4 @@ export async function authMiddleware(request: NextRequest) {
     }
 
     return nextResponse;
-
-
 }
